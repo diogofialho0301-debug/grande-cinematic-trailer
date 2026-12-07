@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sektor Null – Prototyp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="view"></div>
+
+<!-- Ladebildschirm -->
+<div id="loading" class="screen"><div class="load-card"><div class="logo">Sektor <b>Null</b></div><div class="bar"><i id="loadbar"></i></div><p id="loadtext">Lade 3D-Engine …</p></div></div>
+
+<!-- Hauptmenü -->
+<div id="menu" class="screen hide">
+  <div class="menu-side">
+    <div class="logo big">Sektor <b>Null</b></div>
+    <p class="tag">Taktischer 5-gegen-5-Shooter · spielbarer Prototyp</p>
+    <div class="rankbox"><span>Prototyp-Wertung</span><b id="m-rank">Schiefer 1</b><small id="m-rp">0 RP</small></div>
+    <nav class="menu-nav">
+      <button data-go="modes" class="primary">Spielen</button>
+      <button data-go="settings">Einstellungen</button>
+      <button data-go="controls">Steuerung</button>
+      <button data-go="about">Was ist umgesetzt?</button>
+    </nav>
+    <p class="fine">Gegen Bots, lokal im Browser. Online-Mehrspieler ist geplant, aber noch nicht gebaut.</p>
+  </div>
+  <div class="menu-main">
+    <section id="p-modes" class="panel">
+      <h2>Spielmodus</h2>
+      <div id="modes" class="modes"></div>
+      <h3>Bot-Schwierigkeit</h3>
+      <div class="seg" id="diff"><button data-d="easy">Leicht</button><button data-d="normal" class="on">Normal</button><button data-d="hard">Schwer</button></div>
+      <h3>Grafik</h3>
+      <div class="seg" id="qual"><button data-q="low">Niedrig</button><button data-q="medium">Mittel</button><button data-q="high">Hoch</button></div>
+      <button class="primary wide" id="to-agents">Weiter zur Charakterwahl</button>
+    </section>
+    <section id="p-agents" class="panel hide">
+      <h2>Wähle deinen Operator</h2>
+      <div id="agents" class="agents"></div>
+      <div id="agent-detail" class="agent-detail"></div>
+      <div class="row"><button data-go="modes">Zurück</button><button class="primary" id="start">Partie starten</button></div>
+    </section>
+    <section id="p-settings" class="panel hide"><h2>Einstellungen</h2><div id="settings"></div></section>
+    <section id="p-controls" class="panel hide"><h2>Steuerung</h2><p class="fine">Klicke auf eine Taste und drücke dann die neue Belegung. Esc bricht ab.</p><div id="binds"></div><h3>Controller</h3><p class="fine">Linker Stick laufen · rechter Stick zielen · RT schießen · LT Zielfernrohr · A springen · B ducken · X nachladen · Y benutzen · LB/RB Fähigkeit Q/E · Steuerkreuz hoch C, runter X, links Granate, rechts Kaufmenü · Start Pause</p></section>
+    <section id="p-about" class="panel hide"><h2>Was ist umgesetzt?</h2><div id="about"></div></section>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hide">
+  <canvas id="minimap" width="440" height="440"></canvas>
+  <div id="topbar">
+    <div class="teamrow" id="team-ally"></div>
+    <div class="scorebox"><b id="sc-ally" class="ally">0</b><div class="mid"><span id="timer">1:40</span><small id="phase">Kaufphase</small></div><b id="sc-enemy" class="enemy">0</b></div>
+    <div class="teamrow" id="team-enemy"></div>
+  </div>
+  <div id="feed"></div>
+  <div id="comms"></div>
+  <div id="cross"></div>
+  <div id="hitm"></div>
+  <div id="dmgind"></div>
+  <div id="cues"></div>
+  <div id="markers"></div>
+  <div id="banner"><b></b><small></small></div>
+  <div id="toast"></div>
+  <div id="subtitle"></div>
+  <div id="progress" class="hide"><span id="prog-label">Kern wird platziert</span><div class="bar"><i id="prog-bar"></i><em id="prog-cp"></em></div></div>
+  <div id="vitals"><div><small>Leben</small><b id="hp">100</b><div class="hpbar"><i id="hpbar"></i></div></div><div><small>Weste</small><b id="armor">0</b></div></div>
+  <div id="abil"></div>
+  <div id="weap"><div id="credits"></div><div id="slots"></div><div class="ammo"><b id="mag">12</b><span id="res">/ 48</span></div><div id="wname">Funke</div></div>
+  <div id="spect" class="hide"></div>
+  <div id="scope" class="hide"></div>
+  <div id="blind"></div>
+  <div id="train" class="hide"></div>
+  <div id="corehint" class="hide"></div>
+</div>
+
+<!-- Kaufmenü -->
+<div id="buy" class="screen hide">
+  <div class="buy-wrap">
+    <div class="buy-head"><h2>Kaufen</h2><div class="cr"><span>Guthaben</span><b id="buy-cr">800</b></div><div id="buy-plan"></div><button id="buy-close">Schließen (B)</button></div>
+    <div class="buy-grid">
+      <div class="buy-cols" id="buy-items"></div>
+      <aside class="buy-team"><h3>Team</h3><div id="buy-team"></div><button id="req">Waffe anfordern</button><p class="fine">Rechtsklick auf einen Artikel verkauft ihn wieder (nur in dieser Kaufphase).</p></aside>
+    </div>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="screen hide"><div class="pause-card"><h2>Pause</h2><button class="primary" id="resume">Weiterspielen</button><button id="p-settings-btn">Einstellungen</button><button id="leave">Partie verlassen</button><div id="pause-settings" class="hide"></div></div></div>
+
+<!-- Punktetafel -->
+<div id="board" class="screen hide"><div class="board-card"><div id="board-body"></div></div></div>
+
+<!-- Ergebnis -->
+<div id="result" class="screen hide"><div class="result-card"><h1 id="r-title">Sieg</h1><p id="r-score"></p><div id="r-league"></div><div class="row"><button class="primary" id="r-again">Nochmal</button><button id="r-menu">Hauptmenü</button></div><div id="r-rounds"></div><div id="r-table"></div></div></div>
+
+<!-- Kommunikation -->
+<div id="wheel" class="hide"><h3>Schnellkommunikation</h3><ol id="wheel-list"></ol><small>Zahl drücken · T schließt</small></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
